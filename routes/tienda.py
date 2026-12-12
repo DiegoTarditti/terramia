@@ -1,12 +1,19 @@
-from flask import Blueprint, render_template, request, abort
+import os
+from flask import Blueprint, render_template, request, abort, current_app
 from database import Producto, Categoria
+from paleta import COLORES, MAX_COLORES, config_partes, sin_colores
 
 tienda_bp = Blueprint('tienda', __name__)
 
 
 @tienda_bp.route('/')
 def index():
-    destacados = Producto.query.filter_by(activo=True, destacado=True).limit(8).all()
+    # La portada muestra el catálogo (mismos productos que /catalogo, sin bijouterie).
+    bijouterie = Categoria.query.filter_by(slug='bijouterie').first()
+    q = Producto.query.filter_by(activo=True)
+    if bijouterie:
+        q = q.filter(Producto.categoria_id != bijouterie.id)
+    destacados = q.order_by(Producto.destacado.desc(), Producto.nombre).limit(12).all()
     categorias = Categoria.query.order_by(Categoria.orden).all()
     return render_template('index.html', destacados=destacados, categorias=categorias)
 
@@ -45,23 +52,6 @@ def catalogo():
                            cat_activa=cat_activa, q=q)
 
 
-PALETA_COLORES = [
-    {'nombre': 'Rosa pálido',         'hex': '#F0AAAA'},
-    {'nombre': 'Rojo coral',           'hex': '#DC5248'},
-    {'nombre': 'Naranja quemado',      'hex': '#C85820'},
-    {'nombre': 'Beige',                'hex': '#D4C0A0'},
-    {'nombre': 'Amarillo limón',       'hex': '#E8EC40'},
-    {'nombre': 'Amarillo medio',       'hex': '#ECC020'},
-    {'nombre': 'Ocre / vainilla',      'hex': '#EDD8A8'},
-    {'nombre': 'Berenjena oscuro',     'hex': '#481428'},
-    {'nombre': 'Rosa viejo',           'hex': '#C89090'},
-    {'nombre': 'Azul cobalto',         'hex': '#3870C0'},
-    {'nombre': 'Verde pistacho',       'hex': '#9EC888'},
-    {'nombre': 'Gris pálido',          'hex': '#C8CED8'},
-    {'nombre': 'Turquesa fuerte',      'hex': '#28B8C8'},
-]
-
-
 @tienda_bp.route('/producto/<int:id>')
 def producto(id):
     p = Producto.query.filter_by(id=id, activo=True).first_or_404()
@@ -75,12 +65,21 @@ def producto(id):
         Producto.activo == True
     ).limit(3).all()
     return render_template('producto.html', producto=p, relacionados=relacionados,
-                           complementarios=complementarios)
+                           complementarios=complementarios, colores=COLORES, max_colores=MAX_COLORES,
+                           partes=config_partes(p.nombre), sin_colores=sin_colores(p.nombre))
 
 
 @tienda_bp.route('/nosotros')
 def nosotros():
     return render_template('nosotros.html')
+
+
+@tienda_bp.route('/gift-card')
+def gift_card():
+    # Si Rocío deja el diseño en static/img/gift-card.(png|webp|jpg) se muestra solo.
+    imagen = next((f'img/gift-card.{ext}' for ext in ('webp', 'png', 'jpg', 'jpeg')
+                   if os.path.exists(os.path.join(current_app.static_folder, 'img', f'gift-card.{ext}'))), None)
+    return render_template('gift-card.html', imagen=imagen)
 
 
 @tienda_bp.route('/guia-de-compras')

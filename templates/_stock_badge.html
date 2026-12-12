@@ -1,0 +1,1 @@
+{% if p.stock is none %}<span class="stock-badge por-encargo">Por encargo</span>{% elif p.stock == 0 %}<span class="stock-badge sin">Sin stock</span>{% else %}<span class="stock-badge con">Con stock</span>{% endif %}

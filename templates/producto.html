@@ -29,18 +29,6 @@
           </div>
         </div>
       </div>
-      <div class="paleta-bloque">
-        <div class="paleta-label">Colores disponibles <span id="colorCount" style="font-size:.85em;font-weight:400;color:#aaa;">(elegí hasta 4)</span></div>
-        <div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;margin-top:10px;">
-          <img src="{{ url_for('static', filename='img/paleta-colores.png') }}"
-               alt="Paleta de colores"
-               style="width:220px;border-radius:8px;flex-shrink:0;">
-          <div>
-            <div id="colorGrid" style="display:flex;flex-wrap:wrap;gap:10px;"></div>
-            <p class="paleta-nota" id="paletaNota" style="margin-top:8px;">Hacé clic para seleccionar. Se agregan al mensaje de WhatsApp.</p>
-          </div>
-        </div>
-      </div>
     </div>
 
     <!-- INFO -->
@@ -56,13 +44,45 @@
       {% endif %}
 
       <div class="detail-tags">
-        <span>🤲 Hecho a mano</span>
-        <span>✨ Pieza única</span>
-        <span>📦 Envío a todo el país</span>
+        <span>Hecho a mano</span>
+        <span>Pieza única</span>
+        <span>Envío a todo el país</span>
       </div>
+
+      {% if sin_colores %}
+      <p class="pieza-foto">¿Querés otro color? <a href="#" id="waColor" target="_blank">Consultanos por WhatsApp</a>.</p>
+      {% elif partes %}
+      <div class="color-picker" id="colorPartes">
+        {% for parte in partes.partes %}
+        <div class="color-parte" data-parte="{{ parte.clave }}">
+          <div class="paleta-label">{{ parte.titulo }}</div>
+          <div class="color-grid" role="group" aria-label="{{ parte.titulo }}">
+            {% for i in partes.permitidos %}
+            <button type="button" class="swatch" data-parte="{{ parte.clave }}" data-idx="{{ i }}" data-nombre="{{ colores[i].nombre }}" data-codigo="{{ colores[i].codigo }}" style="background:{{ colores[i].hex }}" title="{{ colores[i].nombre }}" aria-label="{{ parte.titulo }}: {{ colores[i].nombre }}" aria-pressed="false"></button>
+            {% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+        <p class="paleta-nota" id="paletaNota">Elegí un color para el cuerpo y otro para las plumitas.</p>
+        <p class="paleta-aviso">{{ partes.aviso }}</p>
+        <button type="button" class="paleta-ver" id="verPaleta">Ver paleta real de esmaltes</button>
+      </div>
+      {% else %}
+      <div class="color-picker">
+        <div class="paleta-label">Elegí los colores <span id="colorCount">(hasta {{ max_colores }})</span></div>
+        <div class="color-grid" role="group" aria-label="Colores disponibles">
+          {% for c in colores %}
+          <button type="button" class="swatch" data-nombre="{{ c.nombre }}" data-codigo="{{ c.codigo }}" style="background:{{ c.hex }}" title="{{ c.nombre }}" aria-label="{{ c.nombre }}" aria-pressed="false"></button>
+          {% endfor %}
+        </div>
+        <p class="paleta-nota" id="paletaNota">Tocá un color para elegirlo. Queda guardado en tu pedido.</p>
+        <button type="button" class="paleta-ver" id="verPaleta">Ver paleta real de esmaltes</button>
+      </div>
+      {% endif %}
 
       {% if producto.stock is none or producto.stock > 0 %}
       <form action="{{ url_for('carrito.agregar', id=producto.id) }}" method="POST" class="detail-add">
+        <div id="colorInputs"></div>
         <div class="qty-control">
           <button type="button" class="qty-btn" id="qtyMinus">−</button>
           <input type="number" name="cantidad" id="qtyInput" value="1" min="1" {% if producto.stock %}max="{{ producto.stock }}"{% endif %}>
@@ -81,12 +101,15 @@
         Consultar por WhatsApp
       </a>
 
-      <div class="aviso-produccion aviso-produccion-small">
-        <span class="aviso-icon">🕐</span>
-        <div>
-          <div class="aviso-titulo">Antes de comprar</div>
-          <p>Todas las piezas son artesanales y pintadas a mano. Se realizan por pedido con una demora de 20 días hábiles aproximadamente y se confirman con el pago total vía comprobante. Algunas piezas pueden estar en stock con entrega inmediata — consultanos.</p>
-        </div>
+      <div class="info-acc">
+        <details>
+          <summary>Antes de comprar</summary>
+          <p>Todas las piezas son artesanales y pintadas a mano. Se realizan por pedido con una demora de 20 días hábiles aproximadamente y se confirman con el pago total vía comprobante.</p>
+        </details>
+        <details>
+          <summary>Colores y pantalla</summary>
+          <p>Al ser piezas hechas y pintadas a mano, cada producción puede variar levemente en color y terminación. Además, los colores pueden verse distintos según la pantalla de cada dispositivo.</p>
+        </details>
       </div>
     </div>
   </div>
@@ -157,8 +180,17 @@
 
 </div>
 
+{% if not sin_colores %}
+<dialog class="paleta-dialog" id="paletaDialog" aria-label="Paleta real de esmaltes">
+  <button type="button" class="paleta-cerrar" id="cerrarPaleta" aria-label="Cerrar">✕</button>
+  <img src="{{ url_for('static', filename='img/paleta-colores.png') }}" alt="Paleta de colores de esmaltes">
+  <p>Así son los esmaltes reales. En pantalla los colores pueden verse distintos.</p>
+  {% if partes %}<p>Para esta pieza se ofrecen solo algunos de estos colores.</p>{% endif %}
+</dialog>
+{% endif %}
+
 <script>
-  // Qty
+  // Cantidad
   const inp = document.getElementById('qtyInput');
   document.getElementById('qtyMinus')?.addEventListener('click', () => {
     if (inp.value > 1) inp.value--;
@@ -168,88 +200,107 @@
     if (parseInt(inp.value) < max) inp.value++;
   });
 
-  // Paleta de colores
-  const COLORES = [
-    { nombre: 'Rosa pálido',       hex: '#F4B8C1' },
-    { nombre: 'Rojo coral',        hex: '#E05A4B' },
-    { nombre: 'Naranja quemado',   hex: '#D4651A' },
-    { nombre: 'Beige',             hex: '#C9B99A' },
-    { nombre: 'Amarillo limón',    hex: '#F5E642' },
-    { nombre: 'Amarillo medio',    hex: '#E8C619' },
-    { nombre: 'Ocre pálido',       hex: '#D4C08A' },
-    { nombre: 'Berenjena',         hex: '#4A1A3C' },
-    { nombre: 'Rosa viejo',        hex: '#C49090' },
-    { nombre: 'Azul cobalto',      hex: '#2A5EA8' },
-    { nombre: 'Verde pistacho',    hex: '#8FBD72' },
-    { nombre: 'Gris pálido',       hex: '#C0C0C8' },
-    { nombre: 'Turquesa',          hex: '#2AB5B8' },
-  ];
+  // Colores: se guardan en el carrito (inputs ocultos) y en el mensaje de WhatsApp
+  (function () {
+    const WA_NUM = '{{ config.WHATSAPP_NUMBER }}';
+    const PRODUCTO = {{ producto.nombre|tojson }};
+    const btns = [...document.querySelectorAll('.swatch')];
+    const nota = document.getElementById('paletaNota');
+    const inputs = document.getElementById('colorInputs');
+    const wa = document.getElementById('waLink');
+    const PARTES = {{ (partes.partes if partes else [])|tojson }};   // [] = selección general
+    const MAX = {{ max_colores }};
+    const NOTA = nota ? nota.textContent : '';
+    const sel = [];            // general: índices de btns elegidos
+    const porParte = {};       // por parte: botón elegido
 
-  const WA_NUM = '{{ config.WHATSAPP_NUMBER }}';
-  const PRODUCTO = '{{ producto.nombre }}';
-  const MAX = 4;
-  const seleccionados = new Set();
-
-  function actualizarWA() {
-    let texto = `Hola Terramia! Me interesa ${PRODUCTO}`;
-    if (seleccionados.size > 0) {
-      const nombres = [...seleccionados].map(i => COLORES[i].nombre).join(', ');
-      texto += `. Colores elegidos: ${nombres}`;
+    function setWA(detalle) {
+      let texto = `Hola Terramia! Me interesa ${PRODUCTO}`;
+      if (detalle) texto += `. Colores elegidos: ${detalle}`;
+      if (wa) wa.href = `https://wa.me/${WA_NUM}?text=${encodeURIComponent(texto)}`;
     }
-    document.getElementById('waLink').href = `https://wa.me/${WA_NUM}?text=${encodeURIComponent(texto)}`;
-    document.getElementById('colorCount').textContent =
-      seleccionados.size > 0 ? `(${seleccionados.size}/${MAX} seleccionados)` : `(elegí hasta ${MAX})`;
-  }
+    function hidden(name, value) {
+      const h = document.createElement('input');
+      h.type = 'hidden'; h.name = name; h.value = value;
+      inputs.appendChild(h);
+    }
 
-  const grid = document.getElementById('colorGrid');
-  COLORES.forEach((c, i) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.title = `${i + 1}. ${c.nombre}`;
-    btn.dataset.idx = i;
-    btn.style.cssText = `
-      width:36px;height:36px;border-radius:50%;background:${c.hex};
-      border:3px solid transparent;cursor:pointer;transition:transform .15s,border-color .15s;
-      outline:none;position:relative;flex-shrink:0;box-shadow:0 1px 4px rgba(0,0,0,.3);
-    `;
-    const wrap = document.createElement('div');
-    wrap.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:4px;width:52px;';
-    const label = document.createElement('span');
-    label.style.cssText = 'font-size:10px;color:#bbb;text-align:center;line-height:1.2;';
-    label.textContent = `${i + 1}. ${c.nombre}`;
-    btn.addEventListener('mouseenter', () => {
-      document.getElementById('paletaNota').textContent = `${i + 1}. ${c.nombre}`;
-    });
-    btn.addEventListener('mouseleave', () => {
-      if (seleccionados.size === 0) {
-        document.getElementById('paletaNota').textContent = 'Hacé clic para seleccionar colores. Se agregarán al mensaje de WhatsApp.';
-      } else {
-        const nombres = [...seleccionados].map(j => COLORES[j].nombre).join(', ');
-        document.getElementById('paletaNota').textContent = `Seleccionados: ${nombres}`;
-      }
-    });
-    btn.addEventListener('click', () => {
-      if (seleccionados.has(i)) {
-        seleccionados.delete(i);
-        btn.style.borderColor = 'transparent';
-        btn.style.transform = 'scale(1)';
-      } else {
-        if (seleccionados.size >= MAX) return;
-        seleccionados.add(i);
-        btn.style.borderColor = '#E8660A';
-        btn.style.transform = 'scale(1.15)';
-      }
-      actualizarWA();
-      const nombres = seleccionados.size > 0
-        ? [...seleccionados].map(j => COLORES[j].nombre).join(', ')
-        : 'Hacé clic para seleccionar colores. Se agregarán al mensaje de WhatsApp.';
-      document.getElementById('paletaNota').textContent = seleccionados.size > 0 ? `Seleccionados: ${nombres}` : nombres;
-    });
-    wrap.appendChild(btn);
-    wrap.appendChild(label);
-    grid.appendChild(wrap);
-  });
+    function syncGeneral() {
+      btns.forEach((b, i) => {
+        const on = sel.includes(i);
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      inputs.innerHTML = '';
+      [...sel].sort((a, b) => a - b).forEach(i => hidden('colores', i));
+      const nombres = sel.map(i => btns[i].dataset.nombre);
+      document.getElementById('colorCount').textContent = sel.length ? `(${sel.length} de ${MAX})` : `(hasta ${MAX})`;
+      nota.textContent = sel.length ? 'Elegidos: ' + nombres.join(', ') : NOTA;
+      setWA(sel.map(i => `${btns[i].dataset.nombre} (${btns[i].dataset.codigo})`).join(', '));
+    }
 
-  actualizarWA();
+    function syncPartes() {
+      btns.forEach(b => {
+        const on = porParte[b.dataset.parte] === b;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      inputs.innerHTML = '';
+      const trozos = [], trozosWA = [];
+      PARTES.forEach(p => {
+        const b = porParte[p.clave];
+        if (b) { hidden('color_' + p.clave, b.dataset.idx); const t = p.titulo.replace('Color del ', '').replace('Color de las ', ''); const T = t.charAt(0).toUpperCase() + t.slice(1); trozos.push(`${T}: ${b.dataset.nombre}`); trozosWA.push(`${T}: ${b.dataset.nombre} (${b.dataset.codigo})`); }
+      });
+      nota.textContent = trozos.length ? trozos.join(' · ') : NOTA;
+      nota.classList.remove('falta');
+      setWA(trozosWA.join(' · '));
+    }
+
+    if (PARTES.length) {
+      btns.forEach(b => {
+        b.addEventListener('click', () => {
+          porParte[b.dataset.parte] = (porParte[b.dataset.parte] === b) ? null : b;
+          syncPartes();
+        });
+        b.addEventListener('mouseenter', () => { nota.textContent = b.dataset.nombre; });
+        b.addEventListener('mouseleave', syncPartes);
+      });
+      // No dejar agregar al carrito sin elegir las dos partes
+      document.querySelector('.detail-add')?.addEventListener('submit', e => {
+        if (PARTES.some(p => !porParte[p.clave])) {
+          e.preventDefault();
+          nota.textContent = 'Elegí el color del cuerpo y el de las plumitas para agregar al carrito.';
+          nota.classList.add('falta');
+          document.getElementById('colorPartes').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      });
+      syncPartes();
+    } else if (btns.length) {
+      btns.forEach((b, i) => {
+        b.addEventListener('click', () => {
+          const k = sel.indexOf(i);
+          if (k >= 0) sel.splice(k, 1);
+          else if (sel.length < MAX) sel.push(i);
+          else { nota.textContent = `Podés elegir hasta ${MAX} colores. Sacá uno para cambiarlo.`; return; }
+          syncGeneral();
+        });
+        b.addEventListener('mouseenter', () => { nota.textContent = b.dataset.nombre; });
+        b.addEventListener('mouseleave', syncGeneral);
+      });
+      syncGeneral();
+    } else {
+      setWA('');
+      const wc = document.getElementById('waColor');
+      if (wc) wc.href = `https://wa.me/${WA_NUM}?text=${encodeURIComponent('Hola Terramia! Me interesa ' + PRODUCTO + ' en otro color')}`;
+    }
+  })();
+
+  // Paleta real en grande
+  (function () {
+    const dlg = document.getElementById('paletaDialog');
+    document.getElementById('verPaleta')?.addEventListener('click', () => dlg.showModal());
+    document.getElementById('cerrarPaleta')?.addEventListener('click', () => dlg.close());
+    dlg?.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+  })();
 </script>
 {% endblock %}

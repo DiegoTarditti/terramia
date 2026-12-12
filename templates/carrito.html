@@ -24,16 +24,21 @@
         <div class="cart-item-info">
           <h3><a href="{{ url_for('tienda.producto', id=item.producto.id) }}">{{ item.producto.nombre }}</a></h3>
           {% if item.producto.categoria %}<span class="product-cat">{{ item.producto.categoria.nombre }}</span>{% endif %}
+          {% if item.colores %}
+          <div class="cart-colors" aria-label="Colores elegidos">
+            {% for c in item.colores %}<span class="cart-color"><i style="background:{{ c.hex }}"></i>{% if c.parte %}{{ c.parte }}: {% endif %}{{ c.nombre }}</span>{% endfor %}
+          </div>
+          {% endif %}
           <p class="cart-unit-price">{{ item.producto.precio_fmt }} c/u</p>
         </div>
         <div class="cart-qty">
-          <input type="number" name="qty_{{ item.producto.id }}" value="{{ item.cantidad }}" min="0" max="{{ item.producto.stock or 999 }}">
+          <input type="number" name="qty_{{ item.key }}" value="{{ item.cantidad }}" min="0" max="{{ item.producto.stock or 999 }}">
         </div>
         <div class="cart-subtotal">
           ${{ '{:,.0f}'.format(item.subtotal).replace(',', '.') }}
         </div>
         <div class="cart-delete">
-          <button type="submit" form="delete-{{ item.producto.id }}" class="btn-delete" aria-label="Eliminar">✕</button>
+          <button type="submit" form="delete-{{ loop.index }}" class="btn-delete" aria-label="Eliminar">✕</button>
         </div>
       </div>
       {% endfor %}
@@ -42,7 +47,7 @@
   </form>
 
   {% for item in items %}
-  <form id="delete-{{ item.producto.id }}" action="{{ url_for('carrito.quitar', id=item.producto.id) }}" method="POST" style="display:none"></form>
+  <form id="delete-{{ loop.index }}" action="{{ url_for('carrito.quitar') }}" method="POST" style="display:none"><input type="hidden" name="key" value="{{ item.key }}"></form>
   {% endfor %}
 
   <aside class="cart-summary">
@@ -53,8 +58,9 @@
     </div>
     <div class="summary-row shipping">
       <span>Envío</span>
-      <span>A coordinar</span>
+      <span>Se coordina con vos</span>
     </div>
+    <p class="cart-ship-note">Enviamos por Correo Argentino o Andreani. Te pasamos el costo según tu código postal por WhatsApp y elegís el medio antes de pagar. Si estás en Funes o en Rosario, también podés retirar en persona (día y lugar a coordinar).</p>
     <div class="summary-total">
       <span>Total</span>
       <span>${{ '{:,.0f}'.format(total).replace(',', '.') }}</span>
@@ -64,12 +70,11 @@
       Finalizar pedido por WhatsApp
     </a>
     <a href="{{ url_for('tienda.catalogo') }}" class="btn btn-outline btn-block" style="margin-top:.5rem">← Seguir comprando</a>
-    <p class="cart-note">Al presionar el botón se abrirá WhatsApp con el detalle de tu pedido para coordinar pago y envío.</p>
+    <p class="cart-note">Al presionar el botón se abrirá WhatsApp con el detalle de tu pedido para coordinar pago y envío. Las piezas por encargo tardan 20 días hábiles desde la confirmación del pago; las que están en stock se despachan apenas se acredita.</p>
   </aside>
 
   {% else %}
   <div class="empty-state">
-    <span>🛒</span>
     <p>Tu carrito está vacío.</p>
     <a href="{{ url_for('tienda.catalogo') }}" class="btn btn-primary">Ir al catálogo</a>
   </div>

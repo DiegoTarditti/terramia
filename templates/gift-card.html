@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Gift card — Terramia{% endblock %}
+{% block description %}Regalá una gift card de Terramia, cerámica artesanal hecha a mano.{% endblock %}
+
+{% block content %}
+<div class="page-banner">
+  <div class="container">
+    <div class="eyebrow" style="justify-content:flex-start;margin-bottom:14px">Para regalar</div>
+    <h1>Gift card</h1>
+    <p>Un regalo para que la otra persona elija su pieza</p>
+  </div>
+</div>
+
+<section class="info-page">
+  <div class="container">
+    {% if imagen %}
+    <div data-rv style="text-align:center;margin-bottom:56px">
+      <img src="{{ url_for('static', filename=imagen) }}" alt="Gift card Terramia" style="display:block;margin:0 auto;max-width:100%;width:520px;border-radius:18px;box-shadow:0 30px 60px -30px rgba(0,0,0,.6)">
+    </div>
+    {% endif %}
+
+    <h2 class="gc-title" data-rv>Elegí el monto</h2>
+    <div class="gc-montos" data-rv>
+      {% for m in [15000, 25000, 50000] %}
+      <a href="https://wa.me/{{ config.WHATSAPP_NUMBER }}?text={{ ('Hola Terramia! Quiero comprar una gift card de ' ~ (m|peso) ~ '.')|urlencode }}" target="_blank" class="btn btn-ghost">{{ m|peso }}</a>
+      {% endfor %}
+      <a href="https://wa.me/{{ config.WHATSAPP_NUMBER }}?text={{ 'Hola Terramia! Quiero comprar una gift card por otro monto.'|urlencode }}" target="_blank" class="btn btn-fill">Otro monto</a>
+    </div>
+
+    <h2 class="gc-title" data-rv style="margin-top:64px">Cómo pedirla</h2>
+    <ol class="gc-steps" data-rv>
+      <li><span>1</span><p>Elegí un monto y se abre WhatsApp con tu pedido. Contanos para quién es.</p></li>
+      <li><span>2</span><p>Te pasamos los datos para pagar, por transferencia o MercadoPago.</p></li>
+      <li><span>3</span><p>Cuando recibimos el pago, completamos la gift card con los nombres y el monto.</p></li>
+      <li><span>4</span><p>Te la enviamos por WhatsApp en formato digital. Podés imprimirla para regalarla o reenviarla a quien la va a recibir.</p></li>
+    </ol>
+
+    <div class="gc-cond" data-rv>
+      <h3>Condiciones</h3>
+      <ul>
+        <li>Vale por un monto en pesos, para usar en cualquier pieza de Terramia, encargos incluidos.</li>
+        <li>Si la pieza cuesta más, se abona la diferencia.</li>
+        <li>Vigencia de 6 meses desde la fecha de compra.</li>
+        <li>No se canjea por dinero.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+{% endblock %}
