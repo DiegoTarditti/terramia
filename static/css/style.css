@@ -314,6 +314,9 @@ section { padding:130px 0; position:relative }
 
 /* === INNER PAGES === */
 .page-banner { background:var(--noche-2); border-bottom:1px solid rgba(242,235,225,.08); padding:160px 0 48px }
+.page-banner .eyebrow { font-size:14px; letter-spacing:.28em }
+.page-banner .eyebrow::before { width:26px }
+@media (max-width:900px) { .page-banner .eyebrow { font-size:12px; letter-spacing:.2em; gap:10px } .page-banner .eyebrow::before { width:20px } }
 .page-banner h1 { font-family:'Mynerve', cursive; font-size:clamp(30px,4.2vw,52px); color:var(--crema) }
 .page-banner p { color:var(--crema-soft); margin-top:.4rem; font-size:18px }
 .breadcrumb { font-size:21px; font-family:'Jost',sans-serif; color:var(--crema-soft); margin-bottom:2rem; opacity:.6 }
@@ -342,7 +345,8 @@ section { padding:130px 0; position:relative }
 .faq-q::after { content:'＋'; font-size:26px; color:var(--terracota); flex-shrink:0; transition:transform .25s }
 .faq-item[open] .faq-q::after { transform:rotate(45deg) }
 .faq-a { padding:0 0 24px }
-.faq-a p { font-family:'Jost',sans-serif; font-size:26px; color:var(--crema-soft); line-height:1.75 }
+.faq-a p { font-family:'Jost',sans-serif; font-size:18px; color:var(--crema-soft); line-height:1.7 }
+@media (max-width:900px) { .faq-q { font-size:20px } .faq-a p { font-size:16px } }
 
 /* Payment cards */
 .pay-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:28px; margin-bottom:40px; max-width:1100px; margin-left:auto; margin-right:auto }
