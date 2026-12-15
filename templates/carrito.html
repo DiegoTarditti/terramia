@@ -70,7 +70,11 @@
       Finalizar pedido por WhatsApp
     </a>
     <a href="{{ url_for('tienda.catalogo') }}" class="btn btn-outline btn-block" style="margin-top:.5rem">← Seguir comprando</a>
-    <p class="cart-note">Al presionar el botón se abrirá WhatsApp con el detalle de tu pedido para coordinar pago y envío. Las piezas por encargo tardan 20 días hábiles desde la confirmación del pago; las que están en stock se despachan apenas se acredita.</p>
+    <p class="cart-note">Al presionar el botón se abrirá WhatsApp con el detalle de tu pedido para coordinar pago y envío.</p>
+    <div class="cart-plazos">
+      <p><strong>Por encargo:</strong> 20 días hábiles desde la confirmación del pago.</p>
+      <p><strong>En stock:</strong> se despacha apenas se acredita el pago.</p>
+    </div>
   </aside>
 
   {% else %}

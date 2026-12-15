@@ -507,10 +507,13 @@ section { padding:130px 0; position:relative }
 .cart-summary h3 { font-family:'Mynerve', cursive; font-size:33px; color:var(--crema); margin-bottom:1.25rem; border-bottom:1px solid rgba(242,235,225,.1); padding-bottom:.75rem }
 .summary-row { display:flex; justify-content:space-between; font-size:1.35rem; font-family:'Jost',sans-serif; margin-bottom:.6rem; color:var(--crema-soft) }
 .summary-row.shipping { opacity:.75 }
-.cart-ship-note { font-family:'Jost',sans-serif; font-size:.95rem; font-weight:300; line-height:1.5; color:var(--crema-soft); opacity:.75; margin:.15rem 0 .25rem }
+.cart-ship-note { font-family:'Jost',sans-serif; font-size:.95rem; font-weight:300; line-height:1.5; color:var(--crema); opacity:.9; margin:.15rem 0 .25rem }
 .summary-total { display:flex; justify-content:space-between; font-family:'Jost',sans-serif; font-size:30px; font-weight:600; color:var(--durazno); border-top:1px solid rgba(242,235,225,.1); padding-top:.75rem; margin:.75rem 0 1.25rem }
 .cart-summary .btn-wa { font-size:15.6px; padding:18px 38px }
-.cart-note { font-size:1.17rem; font-family:'Jost',sans-serif; color:var(--crema-soft); text-align:center; margin-top:.75rem; line-height:1.5; opacity:.55 }
+.cart-note { font-size:1rem; font-family:'Jost',sans-serif; color:var(--crema); text-align:center; margin-top:1rem; line-height:1.5; opacity:.9 }
+.cart-plazos { margin-top:1rem; padding-top:1rem; border-top:1px solid rgba(242,235,225,.14); font-family:'Jost',sans-serif; font-size:1rem; line-height:1.45; color:var(--crema); display:flex; flex-direction:column; gap:.55rem }
+.cart-plazos p { margin:0 }
+.cart-plazos strong { color:var(--durazno); font-weight:500 }
 
 /* === NOSOTROS === */
 .nosotros-content { padding:3rem 0 4rem }
