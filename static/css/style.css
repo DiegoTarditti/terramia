@@ -333,8 +333,8 @@ section { padding:130px 0; position:relative }
 .step-item { display:flex; gap:32px; align-items:flex-start; padding:36px 0; border-bottom:1px solid rgba(242,235,225,.08) }
 .step-item:last-child { border-bottom:none }
 .step-num { font-family:'Mynerve', cursive; font-size:48px; color:var(--terracota); opacity:.5; line-height:1; flex-shrink:0; width:56px }
-.step-body h3 { font-family:'Jost',sans-serif; font-weight:300; font-size:24px; color:var(--crema); margin-bottom:8px; letter-spacing:.02em }
-.step-body p { font-size:21px; color:var(--crema-soft); line-height:1.7 }
+.step-body h3 { font-family:'Jost',sans-serif; font-weight:300; font-size:23px; color:var(--crema); margin-bottom:8px; letter-spacing:.02em }
+.step-body p { font-family:'Jost',sans-serif; font-size:18px; color:var(--crema-soft); line-height:1.7 }
 
 /* FAQ */
 .faq-list { display:flex; flex-direction:column; gap:0 }
@@ -346,23 +346,22 @@ section { padding:130px 0; position:relative }
 .faq-item[open] .faq-q::after { transform:rotate(45deg) }
 .faq-a { padding:0 0 24px }
 .faq-a p { font-family:'Jost',sans-serif; font-size:18px; color:var(--crema-soft); line-height:1.7 }
-@media (max-width:900px) { .faq-q { font-size:20px } .faq-a p { font-size:16px } }
 
 /* Payment cards */
 .pay-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:28px; margin-bottom:40px; max-width:1100px; margin-left:auto; margin-right:auto }
 .pay-card { background:rgba(242,235,225,.04); border:1px solid rgba(242,235,225,.1); border-radius:20px; padding:36px 32px }
 .pay-icon { width:52px; height:52px; border-radius:14px; background:rgba(209,117,81,.15); display:flex; align-items:center; justify-content:center; color:var(--terracota); margin-bottom:20px }
 .pay-card h3 { font-family:'Jost',sans-serif; font-weight:300; font-size:23px; color:var(--crema); margin-bottom:10px }
-.pay-card p { font-size:21px; color:var(--crema-soft); line-height:1.7 }
-.pay-note { display:flex; align-items:flex-start; gap:12px; background:rgba(129,167,159,.1); border:1px solid rgba(129,167,159,.25); border-radius:14px; padding:20px 24px; margin-bottom:56px; color:var(--crema-soft); font-size:17px }
+.pay-card p { font-family:'Jost',sans-serif; font-size:18px; color:var(--crema-soft); line-height:1.7 }
+.pay-note { display:flex; align-items:flex-start; gap:12px; background:rgba(129,167,159,.1); border:1px solid rgba(129,167,159,.25); border-radius:14px; padding:20px 24px; margin-bottom:56px; color:var(--crema-soft); font-size:18px; line-height:1.7 }
 .pay-note svg { flex-shrink:0; color:var(--salvia); margin-top:1px }
 
 /* Policy */
 .policy-content { display:flex; flex-direction:column; gap:48px; margin-bottom:64px }
-.policy-block h3 { font-family:'Jost',sans-serif; font-weight:300; font-size:26px; color:var(--crema); margin-bottom:14px }
-.policy-block p { font-family:'Jost',sans-serif; font-size:22px; color:var(--crema-soft); line-height:1.75; margin-bottom:12px }
+.policy-block h3 { font-family:'Jost',sans-serif; font-weight:300; font-size:23px; color:var(--crema); margin-bottom:14px }
+.policy-block p { font-family:'Jost',sans-serif; font-size:18px; color:var(--crema-soft); line-height:1.7; margin-bottom:12px }
 .policy-list { margin:14px 0 16px 20px; display:flex; flex-direction:column; gap:8px }
-.policy-list li { font-family:'Jost',sans-serif; font-size:22px; color:var(--crema-soft); line-height:1.6 }
+.policy-list li { font-family:'Jost',sans-serif; font-size:18px; color:var(--crema-soft); line-height:1.7 }
 
 /* CTA compartido */
 .gc-title { font-family:'Mynerve', cursive; font-size:32px; color:var(--crema); text-align:center; margin-bottom:26px }
@@ -376,8 +375,14 @@ section { padding:130px 0; position:relative }
 .gc-steps li span { flex:0 0 32px; height:32px; border-radius:50%; border:1px solid var(--terracota); color:var(--terracota-l); display:flex; align-items:center; justify-content:center; font-size:14px }
 .gc-steps li p { margin:4px 0 0; color:var(--crema-soft); font-size:17px; line-height:1.5 }
 .info-cta { text-align:center; padding-top:56px; border-top:1px solid rgba(242,235,225,.08) }
-.info-cta p { font-size:23px; color:var(--crema-soft); margin-bottom:24px }
+.info-cta p { font-family:'Jost',sans-serif; font-size:23px; color:var(--crema-soft); margin-bottom:24px }
 .info-cta .btn { font-size:17px; padding:19px 42px }
+
+/* Páginas de información: mismo tamaño de texto en celular (va después de todas las reglas de arriba) */
+@media (max-width:900px) {
+  .faq-q, .step-body h3, .pay-card h3, .policy-block h3, .info-cta p { font-size:20px }
+  .faq-a p, .step-body p, .pay-card p, .pay-note, .policy-block p, .policy-list li { font-size:16px }
+}
 
 @media(max-width:700px) {
   .pay-grid { grid-template-columns:1fr }
